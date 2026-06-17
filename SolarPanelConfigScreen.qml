@@ -18,9 +18,9 @@ Screen {
 	
 	property bool isDemoMode : false
 	
-	property url inverterUrl : "https://raw.githubusercontent.com/ToonSoftwareCollective/solarpanel-plugins/main/inverters.json"
+	property url inverterUrl : "http://localhost/tsc/inverters.json"
 	property url inverterTestUrl : "https://raw.githubusercontent.com/ToonSoftwareCollective/solarpanel-plugins/main/invertersTest.json"
-	property url pluginUrl : app.pluginUrl
+	property url pluginUrl : "http://localhost/tsc/"
 	
 	property int numberofItems
 	

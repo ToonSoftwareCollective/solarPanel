@@ -65,7 +65,7 @@ App {
 	property int    sunrisePerc : 0
 	property int	sunsetPerc : 0
 	
-	property url    pluginUrl : "https://raw.githubusercontent.com/ToonSoftwareCollective/solarpanel-plugins/main/"
+	property url    pluginUrl : "http://localhost/tsc/"
 	
 	
 	property string currentPowerProd : "0"

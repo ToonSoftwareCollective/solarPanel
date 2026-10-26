@@ -29,9 +29,27 @@ echo "=== Deploying to $TOON ==="
 echo "\n-- App files --"
 for f in "$SCRIPT_DIR"/*.qml "$SCRIPT_DIR"/*.js; do
     name=$(basename "$f")
+    # SolarObjectPlugin.js is the active inverter plugin; deploy the MQTT plugin there
+    if [ "$name" = "SolarObjectPlugin.js" ]; then
+        printf '  %-50s -> %s\n' "mqtt-smart-plug-pv.plugin.txt" "$APP_DIR/$name"
+        cat "$PLUGINS_DIR/mqtt-smart-plug-pv.plugin.txt" | ssh "$TOON" "cat > $APP_DIR/$name"
+        printf '  %-50s -> %s\n' "mqtt-smart-plug-pv.plugin.txt" "$SRC_DIR/$name"
+        cat "$PLUGINS_DIR/mqtt-smart-plug-pv.plugin.txt" | ssh "$TOON" "cat > $SRC_DIR/$name"
+        continue
+    fi
     push "$f" "$APP_DIR/$name"
     push "$f" "$SRC_DIR/$name"
 done
+
+# -- Fix onlinePluginFileName in settings so checkInvertersOnStart doesn't overwrite the plugin --
+echo "\n-- Fixing plugin settings --"
+ssh "$TOON" '
+    SETTINGS=/mnt/data/tsc/solarpanel_userSettings.json
+    if [ -f "$SETTINGS" ]; then
+        sed -i "s/\"onlinePluginFileName\":\"\"/\"onlinePluginFileName\":\"mqtt-smart-plug-pv\"/" "$SETTINGS"
+        echo "  onlinePluginFileName set to mqtt-smart-plug-pv"
+    fi
+'
 
 # -- Misc assets --
 for f in version.txt Changelog.txt solarPanel.sh \

@@ -16,6 +16,17 @@ Tile {
 	property color usageColor:      Qt.hsla(0.33 * (1.0 - usagePct),      1.0, 0.40, 1)
 	property color productionColor: Qt.hsla(0.10 + 0.23 * productionPct,  1.0, 0.40, 1)
 
+	// One shared phase drives all drops (staggered by index), and it only
+	// runs while the screen is not dimmed: the Toon has no GPU, and six
+	// always-running animations cost CPU the whole day.
+	property real dropPhase: 0
+	NumberAnimation on dropPhase {
+		from: 0; to: 1
+		duration: 1400
+		loops: Animation.Infinite
+		running: !dimState && (usage > 0 || production > 0)
+	}
+
 	onClicked: stage.openFullscreen("qrc:/apps/graph/GraphScreen.qml")
 
 	// ── title ───────────────────────────────────────────────────────────
@@ -66,16 +77,9 @@ Tile {
 			Rectangle {
 				width: usageTrack.width + 2; height: width; radius: width / 2
 				color: root.usageColor
-				visible: usage > 0
+				visible: usage > 0 && !dimState
 				x: usageTrack.x - 1
-				NumberAnimation on y {
-					from: usageTrack.y
-					to:   usageTrack.y + usageTrack.height - height
-					duration: 1400
-					loops: Animation.Infinite
-					running: usage > 0
-				}
-				Component.onCompleted: y = usageTrack.y + (index / 3.0) * (usageTrack.height - height)
+				y: usageTrack.y + ((root.dropPhase + index / 3.0) % 1) * (usageTrack.height - height)
 			}
 		}
 
@@ -122,16 +126,9 @@ Tile {
 			Rectangle {
 				width: productionTrack.width + 2; height: width; radius: width / 2
 				color: root.productionColor
-				visible: production > 0
+				visible: production > 0 && !dimState
 				x: productionTrack.x - 1
-				NumberAnimation on y {
-					from: productionTrack.y + productionTrack.height - height
-					to:   productionTrack.y
-					duration: 1400
-					loops: Animation.Infinite
-					running: production > 0
-				}
-				Component.onCompleted: y = productionTrack.y + productionTrack.height - height - (index / 3.0) * (productionTrack.height - height)
+				y: productionTrack.y + (1 - (root.dropPhase + index / 3.0) % 1) * (productionTrack.height - height)
 			}
 		}
 

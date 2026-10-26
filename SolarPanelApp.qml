@@ -26,6 +26,8 @@ App {
 	property url 	tileUrl3 : "SolarPanelTile3.qml"
 	property url 	tileUrl5 : "SolarPanelTile5.qml"
 	property url 	tileUrl6 : "SolarPanelTile6.qml"
+	property url	grafiekTileUrl : "GrafiekTile.qml"
+	property url	stroominNuTileUrl : "StroominNuTile.qml"
 	property url 	tileTestUrl : "SolarPanelTestTile.qml"
 	property url 	thumbnailIcon1: "qrc:/tsc/solarPanel_graph1.png"
 	property url 	thumbnailIcon2: "qrc:/tsc/solarPanel_txt.png"
@@ -177,6 +179,8 @@ App {
 		registry.registerWidget("tile", tileUrl3, this, null, {thumbLabel: qsTr("Solar 2 uur"), thumbIcon: thumbnailIcon3, thumbCategory: "general", thumbWeight: 30, baseTileWeight: 10, thumbIconVAlignment: "center"});
 		registry.registerWidget("tile", tileUrl5, this, null, {thumbLabel: qsTr("Eigen verbruik"), thumbIcon: thumbnailIcon2, thumbCategory: "general", thumbWeight: 30, baseTileWeight: 10, thumbIconVAlignment: "center"});			
 		registry.registerWidget("tile", tileUrl6, this, null, {thumbLabel: qsTr("Stroom nu++"), thumbIcon: thumbnailIcon2, thumbCategory: "general", thumbWeight: 30, baseTileWeight: 10, thumbIconVAlignment: "center"});
+		registry.registerWidget("tile", grafiekTileUrl, this, null, {thumbLabel: qsTr("Grafiek V+P"), thumbIcon: thumbnailIcon2, thumbCategory: "general", thumbWeight: 30, baseTileWeight: 10, thumbIconVAlignment: "center"});
+		registry.registerWidget("tile", stroominNuTileUrl, this, null, {thumbLabel: qsTr("Stroom nu →"), thumbIcon: thumbnailIcon2, thumbCategory: "general", thumbWeight: 30, baseTileWeight: 10, thumbIconVAlignment: "center"});
 
 		if (debugOutput) registry.registerWidget("tile", tileTestUrl, this, null, {thumbLabel: qsTr("Test"), thumbIcon: thumbnailIcon2, thumbCategory: "general", thumbWeight: 30, baseTileWeight: 10, thumbIconVAlignment: "center"});		
 		

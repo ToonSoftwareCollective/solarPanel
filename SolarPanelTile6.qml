@@ -6,7 +6,6 @@ Tile {
 	id: myUsageTile
         property bool dimState: screenStateController.dimmedColors
 
-
 	Text {
 		id: tileTitle
 		anchors {

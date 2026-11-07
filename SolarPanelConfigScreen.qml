@@ -793,6 +793,48 @@ Screen {
 			}
 		}
 	}
+
+	Text {
+		id: wattPeakText
+		width:  isNxt? 160:128
+		text: "Opgesteld vermogen (Wp): "
+		font.pixelSize:  isNxt ? 18 : 14
+		font.family: qfont.semiBold.name
+		anchors {
+			left: listviewContainer1.left
+			top: enablePolling.bottom
+			topMargin: isNxt? 8 : 6
+		}
+	}
+
+	// Saved straight away (not via the Opslaan state machine): it only scales
+	// the production bar of the "Stroom nu V+P" tile, nothing needs a restart.
+	EditTextLabel4421 {
+		id: wattPeakField
+		width: isNxt ? 120 : 96
+		height: isNxt ? 35 : 28
+		leftTextAvailableWidth: 0
+		leftText: ""
+		inputText: app.wattPeak + " Wp"
+		anchors.left: enableSleepToggle.left
+		anchors.top: wattPeakText.top
+		onClicked: qnumKeyboard.open("Opgesteld vermogen zonnepanelen", "" + app.wattPeak, "Wp", "", saveWattPeak, validateWattPeak)
+	}
+
+	function validateWattPeak(text, isFinalString) {
+		var wp = parseInt(text)
+		if (isFinalString && (isNaN(wp) || wp < 50 || wp > 50000))
+			return { content: "Vul een waarde tussen 50 en 50000 Wp in" }
+		return null
+	}
+
+	function saveWattPeak(text) {
+		var wp = parseInt(text)
+		if (wp > 0) {
+			app.wattPeak = wp
+			app.saveSettings()
+		}
+	}
 	
 	Text {
 		id: select1

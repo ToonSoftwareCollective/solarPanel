@@ -67,6 +67,14 @@ function getSettings(){
 		if (solarpanelSettingsJson['showProduction'] == "Yes") {showProduction = true} else {showProduction = false}
 	} catch(e) {
 	}
+
+	//must be a seperate try because this parameter was added later
+	try {
+		solarpanelSettingsJson = JSON.parse(solarpanelSettingsFile.read())
+		var wp = parseInt(solarpanelSettingsJson['wattPeak'])
+		if (wp > 0) {wattPeak = wp}
+	} catch(e) {
+	}
 }
 ///////////////////////////////////////// SAVE ALL TO SETTINGS ///////////////////////////////////////////////////////////////////////////////////////////////// 
 
@@ -100,7 +108,8 @@ function getSettings(){
 		"enableSleep" : tmpenableSleep,
 		"enablePolling" : tmpenablePolling,
 		"DebugOn": tmpDebugOn,
-		"showProduction": (showProduction ? "Yes" : "No")
+		"showProduction": (showProduction ? "Yes" : "No"),
+		"wattPeak": wattPeak
 	}
 	solarpanelSettingsFile.write(JSON.stringify(setJson))
 	solarpanelSettingsJson = JSON.parse(solarpanelSettingsFile.read())

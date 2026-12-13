@@ -246,13 +246,16 @@
 	if [ -s /var/tmp/modbus.txt ]
 	then
 		MODBUSIP=`cat /var/tmp/modbus.txt | cut -d ";" -f 1`
-		MODBUSREQ=`cat /var/tmp/modbus.txt | cut -d ";" -f 2`
+		MODBUSPORT=`cat /var/tmp/modbus.txt | cut -d ";" -f 2`
+		MODBUSREQ=`cat /var/tmp/modbus.txt | cut -d ";" -f 3`
 
-		echo "$(date '+%d/%m/%Y %H:%M:%S') Getting Modbus data for: $MODBUSIP"
-		# SOLEDGE2: raw Modbus TCP (port 502) - xhr/curl can't speak it, so we build the
-		# request frame as hex in the plugin, turn it into bytes here, and send it over a
-		# plain TCP socket via nc. The (also hex) response is written back for the plugin.
-		printf '%s' "$MODBUSREQ" | xxd -r -p | nc -w 3 "$MODBUSIP" 502 | xxd -p > /var/tmp/modbus_output.txt
+		echo "$(date '+%d/%m/%Y %H:%M:%S') Getting Modbus data for: $MODBUSIP:$MODBUSPORT"
+		# SOLEDGE2: raw Modbus TCP - xhr/curl can't speak it, so we build the request
+		# frame as hex in the plugin, turn it into bytes here, and send it over a plain
+		# TCP socket via nc (port is not always the SunSpec default 502 - some SetApp
+		# models expose Modbus on 1502 instead). The (also hex) response is written
+		# back for the plugin.
+		printf '%s' "$MODBUSREQ" | xxd -r -p | nc -w 3 "$MODBUSIP" "$MODBUSPORT" | xxd -p > /var/tmp/modbus_output.txt
 		rm /var/tmp/modbus.txt
 	fi
 

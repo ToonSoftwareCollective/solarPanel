@@ -253,10 +253,19 @@
 		# SOLEDGE2: raw Modbus TCP - xhr/curl can't speak it, so we build the request
 		# frame as hex in the plugin, turn it into bytes here, and send it over a plain
 		# TCP socket via nc (port is not always the SunSpec default 502 - some SetApp
-		# models expose Modbus on 1502 instead). The (also hex) response is written
-		# back for the plugin.
-		printf '%s' "$MODBUSREQ" | xxd -r -p | nc -w 3 "$MODBUSIP" "$MODBUSPORT" | xxd -p > /var/tmp/modbus_output.txt
-		rm /var/tmp/modbus.txt
+		# models expose Modbus on 1502 instead). BusyBox nc only exits once the *server*
+		# side closes the socket, but a Modbus TCP server keeps the connection open
+		# after replying - so without a hard cutoff nc (and this whole script) hangs
+		# forever. Run it in the background, give it a few seconds to receive the
+		# reply, then kill it regardless and use whatever was captured.
+		rm -f /var/tmp/modbus_raw.bin
+		printf '%s' "$MODBUSREQ" | xxd -r -p | nc -w 3 "$MODBUSIP" "$MODBUSPORT" > /var/tmp/modbus_raw.bin &
+		MODBUSNCPID=$!
+		sleep 3
+		kill $MODBUSNCPID 2>/dev/null
+		wait $MODBUSNCPID 2>/dev/null
+		xxd -p /var/tmp/modbus_raw.bin > /var/tmp/modbus_output.txt
+		rm -f /var/tmp/modbus_raw.bin /var/tmp/modbus.txt
 	fi
 
 

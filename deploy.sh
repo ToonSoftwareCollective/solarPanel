@@ -73,11 +73,32 @@ ssh "$TOON" "chmod +x /mnt/data/tsc/mqtt-solar-bridge && cp /mnt/data/tsc/mqtt-s
 echo "\n-- Clearing caches --"
 ssh "$TOON" "rm -f $APP_DIR/*.qmlc $APP_DIR/*.jsc && echo done"
 
+# -- Preserve the custom Stroom nu V+P tile registration --
+ssh "$TOON" '
+QT_CONFIG=/mnt/data/qmf/config/config_qt-gui.xml
+if [ -f "$QT_CONFIG" ] && ! grep -q "/qmf/qml/apps/solarPanel/StroomNuLagenTile.qml" "$QT_CONFIG"; then
+	sed -i "s#<qtConfig>#<tile>\
+   <package>qt-gui</package>\
+   <uuid>25183a76-ba41-40fb-b166-9b6abfd95d3f</uuid>\
+   <url>/qmf/qml/apps/solarPanel/StroomNuLagenTile.qml</url>\
+   <page>0</page>\
+   <position>2</position></tile><qtConfig>#" "$QT_CONFIG"
+	echo "  restored Stroom nu V+P tile"
+fi
+'
+
 # -- Restart services --
 echo "\n-- Restarting qt-gui --"
 ssh "$TOON" "kill \$(pgrep qt-gui) && echo done" || true
 
 echo "\n-- Restarting mqtt-solar-bridge --"
-ssh "$TOON" "kill \$(pgrep mosquitto_sub) 2>/dev/null && echo done" || true
+ssh "$TOON" '
+	for pid in $(ps -w | grep "[m]qtt-solar-brid" | awk "{print \$1}") $(ps -w | grep "[m]osquitto_sub" | awk "{print \$1}"); do
+		kill $pid 2>/dev/null || true
+	done
+	rm -f /var/run/mqtt-solar-bridge.pid
+	sleep 1
+	/sbin/init q
+'
 
 echo "\n=== Deploy complete ==="

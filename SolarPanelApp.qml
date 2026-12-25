@@ -110,6 +110,7 @@ App {
 	property string onlinePluginFileName2:""
 	property int inverterCount : 1
 	property int getDataCount : 0
+	property bool inverter1Failed : false
 	property int getDataStepper : 1
 	property bool stepRunning : false
 	property int inverter1CurrentPower
@@ -242,15 +243,16 @@ App {
 		getDataCount++
 
 		if (inverterCount == 2 & getDataCount == 1){
+			inverter1Failed = (v8 != "succes")
 			if (v8 == "succes"){
 				succesTime = Qt.formatDateTime(dateTimeNow,"ddd d-M  hh:mm")
 				inverter1CurrentPower = v0
-				if (typeof v1 == 'undefined' || typeof v1 == 'null' || v1 == null || v1 == 0 || isNaN(v2)){	
+				if (typeof v1 == 'undefined' || typeof v1 == 'null' || v1 == null || v1 == 0 || isNaN(v1)){	
 				}else{ // de api geeft een waarde uit voor het totaal
 					inverter1Total = v1
 				}
 				if (typeof v2 == 'undefined' || typeof v2 == 'null' || v2 == null || isNaN(v2)){
-					inverter1Total = parseFloat(totalValue - yesterdayTotal)
+					inverter1Day = 0 // no daily value: today is derived from the combined total below
 				}else{ // de api geeft een waarde uit voor het dagtotaal
 					inverter1Day = v2
 				}
@@ -263,9 +265,13 @@ App {
 				succesTime = Qt.formatDateTime(dateTimeNow,"ddd d-M  hh:mm")
 				currentPower = parseInt(v0) + inverter1CurrentPower
 
-				if (typeof v1 == 'undefined' || typeof v1 == 'null' || v1 == null || v1 == 0 || isNaN(v2)){	
+				if (typeof v1 == 'undefined' || typeof v1 == 'null' || v1 == null || v1 == 0 || isNaN(v1)){	
+				}else if (typeof v2 == 'undefined' && inverterCount == 2 && inverter1Failed){
+					// total of inverter 1 is missing, so keep the last known combined total
 				}else{ // de api geeft een waarde uit voor het dagtotaal
 					totalValue = parseInt(v1) + inverter1Total
+					// plugin without a daily value and no known total of yesterday: start counting from now
+					if (typeof v2 == 'undefined' && yesterdayTotal == 0) yesterdayTotal = totalValue
 				}
 				
 				if (typeof v2 == 'undefined' || typeof v2 == 'null' || v2 == null || isNaN(v2)){
@@ -288,7 +294,7 @@ App {
 				//todayValue = inverter1Day
 				currentPower = v0
 				totalValue = v1
-				todayValue = v2
+				if (typeof v2 != 'undefined') todayValue = v2
 
 				doData()
 			}

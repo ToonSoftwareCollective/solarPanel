@@ -258,14 +258,39 @@
 		# after replying - so without a hard cutoff nc (and this whole script) hangs
 		# forever. Run it in the background, give it a few seconds to receive the
 		# reply, then kill it regardless and use whatever was captured.
-		rm -f /var/tmp/modbus_raw.bin
-		printf '%s' "$MODBUSREQ" | xxd -r -p | nc -w 3 "$MODBUSIP" "$MODBUSPORT" > /var/tmp/modbus_raw.bin &
+		#
+		# Note: this Toon's BusyBox xxd only supports hex-dumping (-p), not reverse
+		# conversion ("xxd -r -p" fails with "invalid option -- 'r'" on some builds -
+		# confirmed by a tester). So the hex request is turned into raw bytes by hand
+		# below instead of piping it through "xxd -r -p": cut out each hex byte pair
+		# and let printf's own number parsing turn "0x.." into the matching octal
+		# escape, which this shell's printf can emit directly.
+		rm -f /var/tmp/modbus_req.bin /var/tmp/modbus_raw.bin
+		while [ -n "$MODBUSREQ" ]
+		do
+			MODBUSBYTE=`echo "$MODBUSREQ" | cut -c1-2`
+			MODBUSREQ=`echo "$MODBUSREQ" | cut -c3-`
+			MODBUSOCT=`printf '%03o' "0x$MODBUSBYTE"`
+			printf "\\$MODBUSOCT" >> /var/tmp/modbus_req.bin
+		done
+		# Keep nc's stdin open while waiting: on EOF nc closes the sending half of the
+		# connection, and an inverter may hang up on that before it has answered.
+		# No -w option: minimal BusyBox builds don't have it and then nc exits at once.
+		# Stop waiting as soon as the full reply (63 bytes) is in, because the plugin
+		# reads the output file 8 seconds after its request.
+		{ cat /var/tmp/modbus_req.bin; sleep 4; } | nc "$MODBUSIP" "$MODBUSPORT" > /var/tmp/modbus_raw.bin &
 		MODBUSNCPID=$!
-		sleep 3
+		for MODBUSWAIT in 1 2 3
+		do
+			sleep 1
+			if [ `wc -c < /var/tmp/modbus_raw.bin` -ge 63 ]
+			then
+				break
+			fi
+		done
 		kill $MODBUSNCPID 2>/dev/null
-		wait $MODBUSNCPID 2>/dev/null
 		xxd -p /var/tmp/modbus_raw.bin > /var/tmp/modbus_output.txt
-		rm -f /var/tmp/modbus_raw.bin /var/tmp/modbus.txt
+		rm -f /var/tmp/modbus_req.bin /var/tmp/modbus_raw.bin /var/tmp/modbus.txt
 	fi
 
 

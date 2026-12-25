@@ -1,3 +1,5 @@
+1.4.17	fix SolarEdge Modbus TCP: build request bytes without "xxd -r" (not supported by some BusyBox builds)
+
 1.4.16	fix SolarEdge Modbus TCP hanging forever (nc waits for server to close, Modbus servers don't)
 
 1.4.15	fix SolarEdge Modbus TCP: support non-default port (e.g. 1502 on SetApp models)

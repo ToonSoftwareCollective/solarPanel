@@ -258,14 +258,30 @@
 		# after replying - so without a hard cutoff nc (and this whole script) hangs
 		# forever. Run it in the background, give it a few seconds to receive the
 		# reply, then kill it regardless and use whatever was captured.
-		rm -f /var/tmp/modbus_raw.bin
-		printf '%s' "$MODBUSREQ" | xxd -r -p | nc -w 3 "$MODBUSIP" "$MODBUSPORT" > /var/tmp/modbus_raw.bin &
+		#
+		# Note: this Toon's BusyBox xxd only supports hex-dumping (-p), not reverse
+		# conversion ("xxd -r -p" fails with "invalid option -- 'r'" on some builds -
+		# confirmed by a tester). So the hex request is turned into raw bytes by hand
+		# below instead of piping it through "xxd -r -p": cut out each hex byte pair
+		# and let printf's own number parsing turn "0x.." into the matching octal
+		# escape, which this shell's printf can emit directly.
+		rm -f /var/tmp/modbus_req.bin /var/tmp/modbus_raw.bin
+		MODBUSIDX=0
+		MODBUSLEN=${#MODBUSREQ}
+		while [ "$MODBUSIDX" -lt "$MODBUSLEN" ]
+		do
+			MODBUSBYTE=`echo "$MODBUSREQ" | cut -c$((MODBUSIDX+1))-$((MODBUSIDX+2))`
+			MODBUSOCT=`printf '%03o' "0x$MODBUSBYTE"`
+			printf "\\$MODBUSOCT" >> /var/tmp/modbus_req.bin
+			MODBUSIDX=$((MODBUSIDX+2))
+		done
+		nc -w 3 "$MODBUSIP" "$MODBUSPORT" < /var/tmp/modbus_req.bin > /var/tmp/modbus_raw.bin &
 		MODBUSNCPID=$!
 		sleep 3
 		kill $MODBUSNCPID 2>/dev/null
 		wait $MODBUSNCPID 2>/dev/null
 		xxd -p /var/tmp/modbus_raw.bin > /var/tmp/modbus_output.txt
-		rm -f /var/tmp/modbus_raw.bin /var/tmp/modbus.txt
+		rm -f /var/tmp/modbus_req.bin /var/tmp/modbus_raw.bin /var/tmp/modbus.txt
 	fi
 
 
